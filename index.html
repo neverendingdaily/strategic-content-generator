@@ -391,7 +391,6 @@ select.inp{
 <body>
 <div class="app">
 
-<!-- HEADER -->
 <header class="header">
   <div class="logo-wrap">
     <div class="logo-icon"><span>SC</span></div>
@@ -406,18 +405,19 @@ select.inp{
   </div>
 </header>
 
-<!-- MAIN -->
 <div class="main">
 
-  <!-- LEFT PANEL -->
   <div class="left">
     <div class="left-scroll">
 
       <div>
         <label class="lbl" for="apiKey">🔑 Gemini API Key</label>
-        <div class="inp-wrap">
-          <input type="password" id="apiKey" class="inp" placeholder="AIzaSy...">
-          <button class="eye-btn" onclick="toggleKey()">👁</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div class="inp-wrap" style="flex:1;">
+            <input type="password" id="apiKey" class="inp" placeholder="AIzaSy...">
+            <button class="eye-btn" onclick="toggleKey()">👁</button>
+          </div>
+          <button id="save-ak-btn" style="width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--border-md); background: var(--surface); display: flex; justify-content: center; align-items: center; font-size: 16px; cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-xs);" title="APIキーを保存">💾</button>
         </div>
         <p class="hint">Google AI Studio から取得してください</p>
       </div>
@@ -471,7 +471,6 @@ select.inp{
     </div>
   </div>
 
-  <!-- RIGHT PANEL -->
   <div class="right">
 
     <div class="tabs-bar">
@@ -517,6 +516,41 @@ select.inp{
 </div>
 
 <script>
+// ===== APIキー保存・復元機能 =====
+const saveAkBtn = document.getElementById('save-ak-btn');
+const akEl = document.getElementById('apiKey');
+
+window.addEventListener('DOMContentLoaded', function() {
+  const savedKey = localStorage.getItem('savedGeminiApiKey');
+  if (savedKey) {
+    akEl.value = savedKey;
+  }
+});
+
+if(saveAkBtn) {
+  saveAkBtn.addEventListener('click', function() {
+    const currentKey = akEl.value.trim();
+    if (currentKey) {
+      localStorage.setItem('savedGeminiApiKey', currentKey);
+      const origText = saveAkBtn.textContent;
+      saveAkBtn.textContent = '✓';
+      saveAkBtn.style.color = 'var(--grn-tx)';
+      saveAkBtn.style.borderColor = 'var(--grn-bd)';
+      saveAkBtn.style.background = 'var(--grn-bg)';
+      setTimeout(function(){
+        saveAkBtn.textContent = origText;
+        saveAkBtn.style.color = '';
+        saveAkBtn.style.borderColor = 'var(--border-md)';
+        saveAkBtn.style.background = 'var(--surface)';
+      }, 2000);
+    } else {
+      localStorage.removeItem('savedGeminiApiKey');
+      alert('APIキーの保存を解除しました');
+    }
+  });
+}
+// ================================
+
 /* ---- STATE ---- */
 let data = null, activeTab = 'review', copyStore = {};
 
